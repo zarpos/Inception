@@ -10,7 +10,7 @@ MYSQL_DIR		= ${addprefix ${DATA_DIR}, ${MYSQL_NAME}}
 WEBSERVER_DIR		= ${addprefix ${DATA_DIR}, ${WEBSERVER_NAME}}
 
 
-all:	${DATA_DIR} ${MYSQL_DIR} ${WEBSERVER_DIR}
+all: ${DATA_DIR} ${MYSQL_DIR} ${WEBSERVER_DIR}
 	docker compose -f  ${COMPOSEPATH} up -d
 
 ${MYSQL_DIR}: ${DATA_DIR}

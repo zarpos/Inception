@@ -3,7 +3,6 @@
 mkdir -p inception
 
 touch inception/Makefile
-echo srcs/.env > .gitignore
 mkdir -p inception/srcs
 
 touch inception/srcs/.env
@@ -24,4 +23,3 @@ mkdir -p inception/srcs/requirements/nginx/tools
 mkdir -p inception/srcs/requirements/nginx/conf
 touch inception/srcs/requirements/nginx/Dockerfile
 touch inception/srcs/requirements/nginx/.dockerignore
-

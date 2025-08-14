@@ -8,4 +8,4 @@ then
 	wp core install --url=drubio-m.42.fr --title=Inception --admin_user=$MYSQL_ADMIN_USER --admin_password=$MYSQL_PASSWORD --admin_email=info@example.com --allow-root
 	wp theme install inspiro --activate --allow-root
 fi
-exec php-fpm7.3 --nodaemonize
+exec php-fpm7.4 --nodaemonize
