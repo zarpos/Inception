@@ -1,15 +1,40 @@
-FROM	debian:bullseye
+FROM debian:bullseye
+#FROM debian:10.11
 
-RUN	mkdir -p /run/php
+RUN apt-get update && apt-get -y install \
+    curl \
+    php7.3-fpm \
+    php7.3-mysqli \
+    mariadb-client
 
-RUN	apt-get update && apt-get install -y php7.4 php7.4-mysqli php7.4-fpm wget mariadb-client
+RUN curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
+    && chmod +x wp-cli.phar \
+    && mv wp-cli.phar /usr/local/bin/wp
 
-COPY	/tools/www.conf /etc/php/7.4/fpm/pool.d
+COPY conf/www.conf /etc/php/7.3/fpm/pool.d/
 
-RUN	wget https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && chmod +x wp-cli.phar && mv wp-cli.phar /usr/local/bin/wp
+FROM wordpress:php7.3-fpm
 
-COPY	/tools/configure.sh .
+# Instalar WP-CLI y dependencias (mantén tus RUN anteriores)
 
-RUN	chmod 777 configure.sh
+# Copiar pool de PHP-FPM y script de configuración
+COPY conf/www.conf /etc/php/7.3/fpm/pool.d/
+COPY tools/wp.sh /usr/local/bin/wp.sh
+RUN chmod +x /usr/local/bin/wp.sh
 
-CMD	["./configure.sh"]
+EXPOSE 9000
+WORKDIR /var/www/html
+ENTRYPOINT ["wp.sh"]
+
+
+RUN mkdir -p /run/php
+RUN chmod 755 /run/php
+
+COPY ./tools/wp.sh /usr/local/bin/configure.sh
+RUN chmod +x /usr/local/bin/configure.sh
+
+EXPOSE 9000
+
+WORKDIR /var/www/html/
+
+CMD ["/usr/local/bin/configure.sh"]

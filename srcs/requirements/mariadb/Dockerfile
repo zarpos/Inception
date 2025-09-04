@@ -1,26 +1,21 @@
 FROM debian:bullseye
+#FROM debian:10.11
 
-ARG DB_NAME MYSQL_ADMIN_USER MYSQL_PASSWORD MYSQL_ROOT_PASSWORD
+RUN apt-get update && \
+	apt-get install -y \
+	mariadb-server
 
-RUN apt-get update && apt-get install -y mariadb-server
+COPY conf/mariadb.conf /etc/mysql/mariadb.conf.d/50-server.cnf
 
-COPY /tools/50-server.cnf /etc/mysql/mariadb.conf.d/
+RUN mkdir -p /var/run/mysqld \
+	&& chown -R mysql:mysql /var/run/mysqld \
+	&& chmod 777 /var/run/mysqld
 
-# Inicializar la base de datos
-RUN mysql_install_db --user=mysql --datadir=/var/lib/mysql
+EXPOSE 3306
 
-# Crear script de configuración
-RUN echo "#!/bin/bash" > /start.sh && \
-    echo "mysqld_safe --user=mysql --datadir=/var/lib/mysql --skip-grant-tables &" >> /start.sh && \
-    echo "sleep 5" >> /start.sh && \
-    echo "mysql -e \"CREATE DATABASE IF NOT EXISTS ${DB_NAME};\"" >> /start.sh && \
-    echo "mysql -e \"CREATE USER IF NOT EXISTS '${MYSQL_ADMIN_USER}'@'%' IDENTIFIED BY '${MYSQL_PASSWORD}';\"" >> /start.sh && \
-    echo "mysql -e \"GRANT ALL PRIVILEGES ON *.* TO '${MYSQL_ADMIN_USER}'@'%';\"" >> /start.sh && \
-    echo "mysql -e \"ALTER USER 'root'@'localhost' IDENTIFIED BY '${MYSQL_ROOT_PASSWORD}';\"" >> /start.sh && \
-    echo "mysql -e \"FLUSH PRIVILEGES;\"" >> /start.sh && \
-    echo "mysqladmin -u root -p${MYSQL_ROOT_PASSWORD} shutdown" >> /start.sh && \
-    echo "exec mysqld_safe --user=mysql --datadir=/var/lib/mysql" >> /start.sh && \
-    chmod +x /start.sh
+COPY ./tools/mariadb.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/mariadb.sh
 
-CMD ["/start.sh"]
+RUN mysql_install_db
 
+ENTRYPOINT [ "/usr/local/bin/mariadb.sh" ]

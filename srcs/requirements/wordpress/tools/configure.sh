@@ -1,12 +1,18 @@
 #!/bin/bash
-if [ ! -d "/var/www/html/wordpress" ]
-then
-	mkdir /var/www/html/wordpress
-	cd /var/www/html/wordpress
-	wp core download --allow-root
-	wp config create --dbname=$DB_NAME --dbuser=$MYSQL_ADMIN_USER --dbpass=$MYSQL_PASSWORD --dbhost=mariadb --allow-root
-	wp core install --url=drubio-m.42.fr --title=Inception --admin_user=$MYSQL_ADMIN_USER --admin_password=$MYSQL_PASSWORD --admin_email=info@example.com --allow-root
-	wp theme install inspiro --activate --allow-root
+set -e
+
+# Si /var/www/html/wp-config.php no existe, inicializar WordPress
+if [ ! -f /var/www/html/wp-config.php ]; then
+    echo "Inicializando WordPress en volumen..."
+    # Copiar archivos desde /usr/src/wordpress (directorio de la imagen oficial)
+    cp -R /usr/src/wordpress/* /var/www/html/
+    chown -R www-data:www-data /var/www/html
 fi
-exec php-fpm7.4 --nodaemonize
+
+# Configurar WordPress con WP-CLI (opcional, usa tu comando actual)
+wp core install --url="http://drubio-m.42.fr" --title="Inception" --admin_user="$WP_ADMIN_USER" \
+    --admin_password="$WP_ADMIN_PASSWORD" --admin_email="$WP_ADMIN_EMAIL" --path="/var/www/html" --skip-email
+
+# Iniciar PHP-FPM
+php-fpm7.3 -F
 

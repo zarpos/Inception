@@ -26,8 +26,7 @@ down:
 	docker compose -f  ${COMPOSEPATH} down
 
 fclean: down clean
-	docker volume rm ${MYSQL_VOLUME}
-	docker volume rm ${WEBSERVER_VOLUME}
+	docker volume ls -q --filter name=srcs_ | xargs -r docker volume rm || true
 
 clean:
 	docker image prune -a -f
