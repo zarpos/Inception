@@ -1,6 +1,6 @@
-FROM nginx:alpine  # ✅ Usar imagen oficial con nginx
+FROM nginx:alpine
 
-RUN apk add --no-cache openssl  # ✅ Correcto para Alpine
+RUN apk add --no-cache openssl
 
 RUN mkdir -p /etc/ssl/private && \
     openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
