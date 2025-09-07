@@ -1,15 +1,13 @@
-FROM nginx:alpine
+FROM debian:bullseye
 
-RUN apk add --no-cache openssl
+RUN apt-get -y update && apt-get -y upgrade && apt install -y nginx openssl
 
-RUN mkdir -p /etc/ssl/private && \
-    openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-    -keyout /etc/ssl/private/drubio-m.key \
-    -out /etc/ssl/certs/drubio-m.crt \
-    -subj "/C=ES/ST=Madrid/O=42Madrid/CN=drubio-m.42.fr"
+RUN openssl req -x509 -days 365 -newkey rsa:2048 -nodes \
+	-subj "/C=ES/ST=MADRID/L=MADRID/O=42Madrid/CN=drubio-m.42.fr" \
+	-keyout /etc/ssl/private/drubio-m.key \
+	-out /etc/ssl/certs/drubio-m.crt
 
-# ✅ Copiar desde ubicación correcta a ubicación correcta
-COPY ./conf/default.conf /etc/nginx/conf.d/default.conf
+COPY ./conf/nginx.conf  /etc/nginx/conf.d/nginx.conf
 
-EXPOSE 80 443
-
+EXPOSE 443
+ENTRYPOINT [ "nginx", "-g","daemon off;" ]

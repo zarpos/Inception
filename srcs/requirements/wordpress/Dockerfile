@@ -1,22 +1,21 @@
-FROM php:7.4-fpm
+FROM debian:bullseye
 
-# Instalar extensiones PHP necesarias usando docker-php-ext-install
-RUN docker-php-ext-install mysqli pdo pdo_mysql
+RUN apt-get -y update && \ 
+	apt-get -y upgrade && \
+	apt-get -y install curl php7.4-fpm php-mysql sendmail 
+RUN curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar --silent && \
+    chmod +x wp-cli.phar && mv wp-cli.phar /usr/local/bin/wp
 
-RUN apt-get update && apt-get -y install \
-    curl \
-    mariadb-client
+RUN	mkdir -p /var/www/html /run/php && \
+   	chown -R www-data:www-data /var/www/html && \
+   	chmod -R 755 /var/www/html /run/php
 
-# Instalar WP-CLI
-RUN curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
-    && chmod +x wp-cli.phar \
-    && mv wp-cli.phar /usr/local/bin/wp
+COPY	conf/www.conf /etc/php/7.4/fpm/pool.d/www.conf
+COPY 	tools/script.sh /var/www/config.sh
+RUN	chmod +x /var/www/config.sh
 
-COPY tools/www.conf /usr/local/etc/php-fpm.d/
-COPY tools/wp.sh /usr/local/bin/wp.sh
-RUN chmod +x /usr/local/bin/wp.sh
+WORKDIR /var/www/html
 
 EXPOSE 9000
-WORKDIR /var/www/html
-CMD ["/usr/local/bin/wp.sh"]
 
+CMD ["/var/www/config.sh"]

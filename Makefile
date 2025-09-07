@@ -1,46 +1,33 @@
-COMPOSEPATH 		= ./srcs/compose.yaml
-MYSQL_NAME 		= mysql
-WEBSERVER_NAME 		= webserver
-SRCS_PREFIX		= srcs_
-MYSQL_VOLUME		= ${addprefix ${SRCS_PREFIX}, ${MYSQL_NAME}}
-WEBSERVER_VOLUME	= ${addprefix ${SRCS_PREFIX}, ${WEBSERVER_NAME}}
-DATA_PATH		= /home/${USER}
-DATA_DIR		= ${DATA_PATH}/data/
-MYSQL_DIR		= ${addprefix ${DATA_DIR}, ${MYSQL_NAME}}
-WEBSERVER_DIR		= ${addprefix ${DATA_DIR}, ${WEBSERVER_NAME}}
+# docker-compose down
+# docker-compose build
+# docker-compose up -d
 
+NAME = Inception
 
-all: ${DATA_DIR} ${MYSQL_DIR} ${WEBSERVER_DIR}
-	docker compose -f  ${COMPOSEPATH} up -d
+all: dirs build
 
-${MYSQL_DIR}: ${DATA_DIR}
-	mkdir -p ${MYSQL_DIR}
+dirs:
+	@mkdir -p /home/$(USER)/data/wp_database
+	@mkdir -p /home/$(USER)/data/wp_website
+	@chmod -R 755 /home/$(USER)/data/ 2>/dev/null || true
 
-${WEBSERVER_DIR}: ${DATA_DIR}
-	mkdir -p ${WEBSERVER_DIR}
+build:
+	@docker-compose -f srcs/docker-compose.yml build
 
-${DATA_DIR}:
-	mkdir -p ${DATA_DIR}
+up:
+	@docker-compose -f srcs/docker-compose.yml up -d
 
 down:
-	docker compose -f  ${COMPOSEPATH} down
-
-fclean: down clean
-	docker volume ls -q --filter name=srcs_ | xargs -r docker volume rm || true
+	@docker-compose -f srcs/docker-compose.yml down
 
 clean:
-	docker image prune -a -f
+	@echo "🗑️  Parando contenedores..."
+	@docker-compose -f srcs/docker-compose.yml down -v --remove-orphans 2>/dev/null || true
+	@echo "🧹 Limpiando Docker..."
+	@docker system prune -a -f --volumes 2>/dev/null || true
+	@docker builder prune -a -f 2>/dev/null || true
+	@echo "📁 Eliminando directorios de datos..."
+	@sudo rm -rf /home/$(USER)/data 2>/dev/null || true
+	@echo "✅ Limpieza completa terminada"
 
-rmdata:
-	rm -rf ${MYSQL_DIR}
-	rm -rf ${WEBSERVER_DIR}
-
-ps:
-	docker compose -f ${COMPOSEPATH} ps
-
-logs:
-	docker compose -f ${COMPOSEPATH} logs -f
-
-re: down clean all
-
-.PHONY: all clean fclean re
+re: down build up

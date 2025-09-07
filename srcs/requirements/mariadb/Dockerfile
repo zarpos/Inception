@@ -1,21 +1,17 @@
 FROM debian:bullseye
-#FROM debian:10.11
 
-RUN apt-get update && \
-	apt-get install -y \
-	mariadb-server
+RUN apt-get -y update && \
+    apt-get -y upgrade && \
+    apt-get -y install mariadb-server
 
-COPY tools/50-server.cnf /etc/mysql/mariadb.conf.d/50-server.cnf
+COPY conf/mariadb.conf /etc/mysql/mariadb.conf.d/50-server.cnf
+COPY tools/script.sh /script.sh
 
-RUN mkdir -p /var/run/mysqld \
-	&& chown -R mysql:mysql /var/run/mysqld \
-	&& chmod 777 /var/run/mysqld
+RUN mkdir -p /run/mysqld /var/lib/mysql && \
+    chown -R mysql:mysql /run/mysqld /var/lib/mysql && \
+    chmod 777 /run/mysqld && \
+    chmod +x /script.sh
 
 EXPOSE 3306
 
-COPY ./tools/mariadb.sh /usr/local/bin/
-RUN chmod +x /usr/local/bin/mariadb.sh
-
-RUN mysql_install_db
-
-ENTRYPOINT [ "/usr/local/bin/mariadb.sh" ]
+ENTRYPOINT ["/script.sh"]
